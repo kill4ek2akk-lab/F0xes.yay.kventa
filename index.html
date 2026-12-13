@@ -3,73 +3,248 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>System Access</title>
+  <meta name="theme-color" content="#070b0a">
+  <title>Объект №001 — Колючка</title>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap');
 
     :root {
-      --bg: #050505;
-      --panel: #0a0a0a;
-      --text: #dcdcdc;
-      --muted: #888;
-      --line: #383838;
-      --white: #fff;
-      --red: #ff3333;
-      --green: #33ff33;
-      --yellow: #ffd400;
+      --bg: #070b0a;
+      --panel: #0b120e;
+      --card: #0f1712;
+      --text: #d9e4dc;
+      --muted: #7f8f85;
+      --line: #26382e;
+      --line-soft: #1b2a21;
+      --green: #67f58c;
+      --cyan: #78e8ef;
+      --red: #ff5b5b;
+      --yellow: #f2d273;
+      --mono: "Share Tech Mono", monospace;
+      --pixel: "Press Start 2P", monospace;
     }
 
     * { box-sizing: border-box; }
 
+    html, body { height: 100%; }
+
     body {
       margin: 0;
-      min-height: 100vh;
       overflow: hidden;
-      display: grid;
-      place-items: center;
-      background: var(--bg);
       color: var(--text);
-      font-family: "Share Tech Mono", monospace;
+      background:
+        radial-gradient(ellipse at 50% 0%, #14231a 0%, transparent 60%),
+        #050807;
+      font-family: var(--mono);
+    }
+
+    button { font: inherit; }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .16;
+      background-image:
+        linear-gradient(#80ff9910 1px, transparent 1px),
+        linear-gradient(90deg, #80ff9910 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, #000, transparent 92%);
     }
 
     #noise-canvas {
       position: fixed;
       inset: 0;
-      z-index: 10;
+      z-index: 40;
       width: 100%;
       height: 100%;
       opacity: 0;
       pointer-events: none;
       image-rendering: pixelated;
       mix-blend-mode: screen;
-      transition: opacity 60ms linear;
+      transition: opacity 70ms linear;
     }
 
-    #start-btn {
+    /* ---------------- Стартовый экран ---------------- */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 4vw, 60px);
+      overflow-y: auto;
+      background:
+        radial-gradient(ellipse at 50% 40%, #12211799, #050807f5 70%),
+        #050807;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+
+    #intro-screen.leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
       position: relative;
-      z-index: 20;
-      padding: 20px 28px;
-      border: 2px solid var(--white);
-      background: transparent;
-      color: var(--white);
-      box-shadow: 0 0 15px #ffffff4d;
-      font: 12px "Press Start 2P", monospace;
-      line-height: 1.8;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(230px, .85fr);
+      gap: clamp(22px, 4vw, 56px);
+      width: 100%;
+      max-width: 1240px;
+      padding: clamp(24px, 4.5vw, 64px);
+      border: 1px solid #41664d;
+      background: linear-gradient(145deg, #101a14f2, #080d0bf5);
+      box-shadow: 0 0 90px #43f47712, inset 0 0 40px #56ff7810;
+    }
+
+    .intro-card::before,
+    .intro-card::after {
+      content: "";
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-color: var(--green);
+      opacity: .8;
+      pointer-events: none;
+    }
+
+    .intro-card::before {
+      top: 10px;
+      left: 10px;
+      border-top: 1px solid;
+      border-left: 1px solid;
+    }
+
+    .intro-card::after {
+      right: 10px;
+      bottom: 10px;
+      border-right: 1px solid;
+      border-bottom: 1px solid;
+    }
+
+    .eyebrow {
+      margin: 0 0 20px;
+      color: var(--green);
+      font-size: 14px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .intro-title {
+      margin: 0;
+      color: #f2fff4;
+      font: clamp(20px, 4.2vw, 42px)/1.6 var(--pixel);
+      text-shadow: 0 0 26px #63ff8770;
+    }
+
+    .intro-description {
+      max-width: 560px;
+      margin: 24px 0 30px;
+      color: #aab8ae;
+      font-size: clamp(17px, 1.4vw, 20px);
+      line-height: 1.65;
+    }
+
+    .start-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      min-width: min(100%, 360px);
+      padding: 18px 24px;
+      border: 1px solid #80ffa0;
+      background: linear-gradient(135deg, #183821, #102318);
+      color: #dffff0;
+      box-shadow: 0 0 24px #4aff761c, inset 0 0 18px #52ff7310;
+      font: 10px/1.8 var(--pixel);
       cursor: pointer;
+      transition: .2s ease;
     }
 
-    #start-btn:hover {
-      background: var(--white);
-      color: #000;
-      box-shadow: 0 0 30px #fff;
+    .start-button:hover:not(:disabled) {
+      background: #21472d;
+      box-shadow: 0 0 34px #4aff7640;
+      transform: translateY(-2px);
     }
 
-    #start-btn:disabled {
-      cursor: wait;
-      opacity: 0.7;
+    .start-button:disabled { cursor: wait; opacity: .78; }
+
+    .button-icon {
+      color: var(--green);
+      font-size: 20px;
+      animation: icon-pulse 1.6s ease-in-out infinite;
     }
 
+    @keyframes icon-pulse { 50% { opacity: .4; } }
+
+    .connection-status {
+      min-height: 24px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .connection-status.connecting { color: var(--yellow); }
+    .connection-status.ready { color: var(--green); }
+
+    .connection-meter {
+      height: 4px;
+      margin-top: 12px;
+      overflow: hidden;
+      background: #1a281e;
+    }
+
+    .connection-meter span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+
+    .connecting .connection-meter span {
+      animation: connect-progress 8.5s linear forwards;
+    }
+
+    @keyframes connect-progress {
+      0% { width: 4%; }
+      30% { width: 27%; }
+      65% { width: 63%; }
+      100% { width: 100%; }
+    }
+
+    .intro-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: clamp(0px, 3vw, 28px);
+      border-left: 1px solid var(--line-soft);
+    }
+
+    .side-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dotted #2a3d31;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .side-line b { color: #e5f2e8; font-weight: 400; }
+    .side-line b.warn { color: var(--yellow); }
+
+    .side-title {
+      margin: 6px 0 2px;
+      color: var(--green);
+      font: 9px/1.9 var(--pixel);
+    }
+
+    /* ---------------- Загрузка ---------------- */
     #loading-stage {
       display: none;
       position: fixed;
@@ -79,329 +254,917 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: #000;
+      background: #050806;
+      transform-origin: center;
+    }
+
+    #loading-stage.shaking { animation: robot-shake 2.6s ease-in-out infinite; }
+
+    @keyframes robot-shake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      22% { transform: translate(.35px, -.3px) rotate(-.02deg); }
+      48% { transform: translate(-.45px, .3px) rotate(.025deg); }
+      73% { transform: translate(.3px, .35px) rotate(-.02deg); }
+    }
+
+    .loading-heading {
+      margin: 0 0 34px;
+      color: var(--green);
+      font: 10px/1.9 var(--pixel);
+      text-align: center;
+      text-shadow: 0 0 16px #43ff6a50;
+      animation: heading-drift 5.5s ease-in-out infinite;
+    }
+
+    @keyframes heading-drift {
+      0%, 100% { transform: translate(0, 0); }
+      35% { transform: translate(-1px, -.4px); }
+      70% { transform: translate(1px, .4px); }
     }
 
     .module-block {
-      width: min(600px, 100%);
-      margin-bottom: 26px;
+      width: min(720px, 100%);
+      margin-bottom: 24px;
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 350ms ease, transform 350ms ease;
+      transform: translateY(8px);
+      transition: opacity .3s, transform .3s;
     }
 
-    .module-block.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .module-block.visible { opacity: 1; transform: translateY(0); }
+
+    /* Неудачный модуль плавно качается */
+    .module-block.failed {
+      animation: module-sway 3.6s ease-in-out infinite;
+    }
+
+    @keyframes module-sway {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      20% { transform: translate(-1.4px, .9px) rotate(-.18deg); }
+      48% { transform: translate(1.6px, -.7px) rotate(.2deg); }
+      74% { transform: translate(-1px, -1px) rotate(-.14deg); }
     }
 
     .module-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 10px;
-      padding-bottom: 7px;
-      border-bottom: 1px solid var(--line);
-      color: var(--white);
-      font: 11px "Press Start 2P", monospace;
-      line-height: 1.8;
+      color: #d9e4dc;
+      font-size: 17px;
     }
+
+    .module-header .module-percent { color: var(--muted); }
 
     .progress-container {
       height: 10px;
-      border: 1px solid #555;
-      background: #222;
+      border: 1px solid #46634d;
+      background: #111a14;
     }
 
     .progress-fill {
       width: 0;
       height: 100%;
-      background: var(--white);
+      background: linear-gradient(90deg, #48bb62, #95ff9e);
+      box-shadow: 0 0 14px #65ff7c55;
       transition: width 70ms linear;
     }
 
-    .status-text {
-      margin-top: 6px;
-      color: #aaa;
-      font-size: 18px;
+    .module-block.failed .progress-fill {
+      background: linear-gradient(90deg, #a23636, #ff6b6b);
+      box-shadow: 0 0 16px #ff5b5b66;
     }
 
+    .status-text { margin-top: 7px; color: var(--muted); font-size: 16px; }
     .status-ok { color: var(--green); }
 
+    /* Качающаяся надпись ошибки */
     .status-err {
       color: var(--red);
-      animation: glitch-text 180ms infinite;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #ff2d2d55;
+      animation: error-sway 2.8s ease-in-out infinite;
     }
 
-    @keyframes glitch-text {
-      0%, 100% { transform: translate(0); }
-      25% { transform: translate(-2px, 1px); }
-      50% { transform: translate(2px, -1px); }
-      75% { transform: translate(-1px, -2px); }
+    @keyframes error-sway {
+      0%, 100% { transform: translate(0, 0) rotate(0); opacity: 1; }
+      30% { transform: translate(-1.6px, 1px) rotate(-1deg); opacity: .7; }
+      58% { transform: translate(1.6px, -1px) rotate(1deg); opacity: 1; }
+      82% { transform: translate(-1px, -1px) rotate(-.6deg); opacity: .8; }
     }
 
+    /* ---------------- Профиль на весь экран ---------------- */
     #main-menu {
       display: none;
       position: fixed;
+      inset: 0;
       z-index: 2;
-      width: min(1200px, 94vw);
-      height: 90vh;
       overflow-y: auto;
-      padding: clamp(20px, 4vw, 40px);
-      border: 1px solid #444;
-      background: var(--panel);
-      box-shadow: 0 0 20px #000;
+      padding: clamp(16px, 2.6vw, 40px) clamp(16px, 3vw, 56px) clamp(40px, 6vw, 90px);
+      background: linear-gradient(160deg, #101a14, #070b09 60%, #070b09);
     }
 
-    #main-menu::-webkit-scrollbar { width: 8px; }
-    #main-menu::-webkit-scrollbar-track { background: #111; }
-    #main-menu::-webkit-scrollbar-thumb { background: #444; }
+    #main-menu::-webkit-scrollbar { width: 9px; }
+    #main-menu::-webkit-scrollbar-track { background: #0b100d; }
+    #main-menu::-webkit-scrollbar-thumb { background: #395442; }
+
+    .wiki-shell { max-width: 1560px; margin: 0 auto; }
 
     .wiki-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 20px;
-      margin-bottom: 20px;
-      padding-bottom: 12px;
+      margin-bottom: clamp(20px, 3vw, 36px);
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--line);
     }
 
     .wiki-title {
-      color: var(--white);
-      font: clamp(16px, 3vw, 28px) "Press Start 2P", monospace;
+      color: #f1fff3;
+      font: clamp(15px, 2.2vw, 26px)/1.6 var(--pixel);
+      text-shadow: 0 0 18px #60ff8040;
     }
 
-    .wiki-tabs {
-      display: flex;
-      gap: 18px;
-      color: #777;
-      white-space: nowrap;
+    .wiki-tabs { display: flex; gap: 22px; }
+
+    .tab-button {
+      padding: 10px 2px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 17px;
+      cursor: pointer;
     }
 
-    .wiki-tabs .active {
-      padding-bottom: 4px;
-      border-bottom: 2px solid var(--white);
-      color: var(--white);
-    }
+    .tab-button:hover,
+    .tab-button.active { border-bottom-color: var(--green); color: #e7ffeb; }
 
     .wiki-layout {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
-      gap: 36px;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+      gap: clamp(22px, 3vw, 48px);
+      align-items: start;
     }
 
     .wiki-content h2 {
-      margin-top: 30px;
-      padding-bottom: 6px;
+      margin: 34px 0 16px;
+      padding: 0 0 10px;
       border-bottom: 1px solid var(--line);
-      color: #ccc;
+      color: #d7eadb;
       font-size: 22px;
+      letter-spacing: 1px;
     }
+
+    .wiki-content h2:first-child { margin-top: 0; }
 
     .wiki-content p {
-      margin-bottom: 15px;
-      font-size: 18px;
-      line-height: 1.65;
+      color: #bac8bd;
+      font-size: clamp(16px, 1.15vw, 18px);
+      line-height: 1.75;
     }
 
+    .analysis-error {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border: 1px solid #9e4040;
+      background: #241111;
+      color: #ff9b9b;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .analysis-error strong { margin-right: 5px; color: var(--red); }
+
     .wiki-sidebar {
-      padding-left: 20px;
+      padding-left: clamp(0px, 1.6vw, 22px);
       border-left: 1px solid var(--line);
     }
 
     .object-card {
       overflow: hidden;
-      margin-bottom: 22px;
-      border: 1px solid #555;
-      background: #111;
-      text-align: center;
+      margin-bottom: 26px;
+      border: 1px solid #435647;
+      background: #0a0e0c;
+      box-shadow: 0 14px 40px #0006;
     }
 
     .object-card-title {
-      padding: 10px;
-      background: #292929;
-      color: var(--white);
-      font-weight: bold;
+      padding: 12px;
+      background: linear-gradient(90deg, #1c3022, #101a14);
+      color: #e8ffec;
       font-size: 18px;
+      letter-spacing: 2px;
+      text-align: center;
     }
 
     .object-photo {
       display: block;
       width: 100%;
-      height: 390px;
-      background: #050505;
+      height: clamp(240px, 34vh, 400px);
+      background: #070907;
       object-fit: contain;
     }
 
     .object-card-caption {
-      padding: 8px;
-      border-top: 1px solid #555;
-      color: #ccc;
-      font-size: 14px;
+      padding: 9px;
+      border-top: 1px solid #29392e;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      letter-spacing: 1px;
     }
 
     .sidebar-title {
-      margin: 20px 0 15px;
-      color: #888;
-      font: 10px "Press Start 2P", monospace;
-      line-height: 1.8;
-      text-transform: uppercase;
+      margin: 22px 0 14px;
+      color: var(--green);
+      font: 9px/1.9 var(--pixel);
     }
 
     .info-row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 10px;
-      padding-bottom: 5px;
-      border-bottom: 1px dotted var(--line);
+      margin-bottom: 11px;
+      padding-bottom: 6px;
+      border-bottom: 1px dotted #34443a;
       font-size: 17px;
     }
 
     .info-label { color: var(--muted); }
-    .info-value { color: var(--white); text-align: right; }
+    .info-value { color: #e7f0e9; text-align: right; }
 
     .memory-error {
       margin: 22px 0;
-      padding: 14px;
-      border: 1px solid var(--red);
-      background: #290707;
-      color: #ff7777;
-      font-size: 16px;
-      line-height: 1.6;
-      animation: error-flicker 1.8s infinite;
+      padding: 15px;
+      border: 1px solid #883939;
+      background: #21100f;
+      color: #ff9a9a;
+      line-height: 1.65;
     }
 
     .memory-error strong {
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       color: var(--red);
-      font-family: "Press Start 2P", monospace;
-      font-size: 10px;
-      line-height: 1.8;
+      font: 9px/1.9 var(--pixel);
     }
 
-    @keyframes error-flicker {
-      0%, 90%, 100% { opacity: 1; }
-      92%, 96% { opacity: 0.55; }
+    /* ---------------- Способности ---------------- */
+    .ability-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: clamp(16px, 1.8vw, 24px);
+      margin-top: 18px;
     }
 
-    @media (max-width: 700px) {
-      .wiki-header {
-        align-items: flex-start;
-        flex-direction: column;
-      }
+    .ability-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #34483a;
+      background: linear-gradient(160deg, #111a15, #0a100c);
+      box-shadow: 0 16px 40px #0004;
+      transition: border-color .2s, transform .2s;
+    }
 
-      .wiki-layout {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
+    .ability-card:hover {
+      border-color: #4e7d5c;
+      transform: translateY(-3px);
+    }
 
+    .ability-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #26382e;
+      background: #0d1511;
+    }
+
+    .ability-index {
+      color: var(--green);
+      font: 10px/1 var(--pixel);
+      opacity: .85;
+    }
+
+    .ability-head h3 {
+      margin: 0;
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .ability-tag {
+      margin-left: auto;
+      padding: 3px 8px;
+      border: 1px solid #3c5a47;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .ability-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .ability-body p {
+      margin: 0;
+      color: #b2c2b7;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .ability-body strong { color: var(--yellow); font-weight: 400; }
+
+    .demo-button {
+      margin-top: auto;
+      padding: 12px 15px;
+      border: 1px solid #4b7255;
+      background: #111b14;
+      color: #dfffe5;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    .demo-button:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: #14231a;
+    }
+
+    .demo-scene {
+      position: relative;
+      height: 210px;
+      overflow: hidden;
+      border-bottom: 1px solid #26382e;
+      background:
+        linear-gradient(#17301c22 1px, transparent 1px),
+        linear-gradient(90deg, #17301c22 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 120%, #14301c, #080d0a 70%);
+      background-size: 24px 24px, 24px 24px, auto;
+    }
+
+    .scene-label {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      z-index: 3;
+      color: #4b6f57;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    /* Телекинез */
+    .tele-hand {
+      position: absolute;
+      z-index: 2;
+      left: 9%;
+      top: 50%;
+      color: #e6eee8;
+      font-size: 34px;
+      transform: translateY(-50%) rotate(-22deg);
+    }
+
+    .tele-rays {
+      position: absolute;
+      left: 16%;
+      top: 50%;
+      width: 18%;
+      height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 9px var(--cyan);
+      transform: rotate(-6deg);
+      transform-origin: left;
+      opacity: .7;
+    }
+
+    .tele-object {
+      position: absolute;
+      right: 11%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      margin-top: -17px;
+      border: 2px solid var(--yellow);
+      background: #52451d;
+      box-shadow: 0 0 14px #ffd44a66;
+    }
+
+    .tele-triangle {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tele-scene.playing .tele-triangle { animation: triangle-glow 3s ease both; }
+    .tele-scene.playing .tele-object { animation: cube-to-fingers 3s ease-in-out both; }
+
+    @keyframes triangle-glow {
+      0%, 100% { opacity: 0; }
+      12%, 78% { opacity: 1; }
+    }
+
+    @keyframes cube-to-fingers {
+      0%, 12% { right: 11%; transform: rotate(0); }
+      48% { right: 64%; transform: rotate(130deg); }
+      62% { right: 64%; transform: rotate(130deg); }
+      100% { right: 11%; transform: rotate(260deg); }
+    }
+
+    /* Реакция */
+    .reaction-eyes {
+      position: absolute;
+      left: 10%;
+      top: 50%;
+      color: var(--cyan);
+      font-size: 36px;
+      letter-spacing: 5px;
+      text-shadow: 0 0 13px var(--cyan);
+      transform: translateY(-50%);
+    }
+
+    .reaction-square {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #ffb0b0;
+      background: var(--red);
+      box-shadow: 0 0 14px var(--red);
+      opacity: 0;
+    }
+
+    .reaction-scene.playing .reaction-square {
+      opacity: 1;
+      animation: square-teleport 1.35s steps(1, end) infinite;
+    }
+
+    .reaction-scene.playing .reaction-eyes {
+      animation: eyes-track 1.35s steps(1, end) infinite;
+    }
+
+    @keyframes square-teleport {
+      0%   { left: 7%;  top: 12%; }
+      12%  { left: 79%; top: 16%; }
+      24%  { left: 38%; top: 76%; }
+      36%  { left: 88%; top: 56%; }
+      48%  { left: 15%; top: 46%; }
+      60%  { left: 62%; top: 8%; }
+      72%  { left: 47%; top: 60%; }
+      84%  { left: 84%; top: 82%; }
+      100% { left: 7%;  top: 12%; }
+    }
+
+    @keyframes eyes-track {
+      0%, 48%, 84% { opacity: .5; }
+      12%, 36%, 60%, 72%, 100% { opacity: 1; }
+    }
+
+    /* Разлом */
+    .split-box {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 92px;
+      height: 74px;
+      margin: -37px 0 0 -46px;
+    }
+
+    .box-half {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      border: 2px solid #c39a63;
+      background: linear-gradient(135deg, #70502f, #3c2919);
+      box-shadow: inset 0 0 12px #1d1209;
+    }
+
+    .box-left {
+      left: 0;
+      border-right: 1px solid #17100a;
+      transform-origin: right center;
+    }
+
+    .box-right {
+      right: 0;
+      border-left: 1px solid #17100a;
+      transform-origin: left center;
+    }
+
+    .box-crack {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      top: -14px;
+      width: 3px;
+      height: 100px;
+      background: #bafaff;
+      box-shadow: 0 0 10px var(--cyan), 0 0 22px var(--cyan);
+      opacity: 0;
+      transform: translateX(-50%) scaleY(.2);
+    }
+
+    .split-scene.playing .box-left { animation: split-left 2.4s ease-in-out both; }
+    .split-scene.playing .box-right { animation: split-right 2.4s ease-in-out both; }
+    .split-scene.playing .box-crack { animation: crack-flash 2.4s ease-in-out both; }
+
+    @keyframes split-left {
+      0%, 25% { transform: translateX(0) rotate(0); }
+      55%, 100% { transform: translateX(-44px) rotate(-12deg); }
+    }
+
+    @keyframes split-right {
+      0%, 25% { transform: translateX(0) rotate(0); }
+      55%, 100% { transform: translateX(44px) rotate(12deg); }
+    }
+
+    @keyframes crack-flash {
+      0%, 20% { opacity: 0; transform: translateX(-50%) scaleY(.2); }
+      38%, 65% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+      100% { opacity: 0; transform: translateX(-50%) scaleY(1); }
+    }
+
+    /* ---------------- Терминал логов ---------------- */
+    #logs-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      padding: clamp(10px, 2vw, 26px);
+      background: radial-gradient(circle at 50% 0%, #0b1c10, #030604 72%);
+      color: var(--green);
+    }
+
+    .terminal {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border: 1px solid #31573a;
+      background: #030905f5;
+      box-shadow: 0 0 45px #00ff5515, inset 0 0 90px #00ff5508;
+      font-size: 14px;
+    }
+
+    .terminal-bar,
+    .terminal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 13px;
+      border-bottom: 1px solid #23432b;
+      background: #09140c;
+    }
+
+    .terminal-bar { justify-content: flex-start; }
+
+    .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .terminal-dot.red { background: #ff4c4c; }
+    .terminal-dot.yellow { background: #ffd44a; }
+    .terminal-dot.green { background: #3cff5e; }
+
+    .terminal-title { margin-left: 8px; color: #70b982; }
+
+    .terminal-body { position: relative; flex: 1; overflow: hidden; }
+
+    .log-lines {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: 14px 16px 18px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      text-shadow: 0 0 8px #00ff5533;
+    }
+
+    .log-lines > div { white-space: pre-wrap; }
+
+    .log-lines > div:last-child::after {
+      content: "▌";
+      margin-left: 2px;
+      animation: caret-blink 1s steps(1, end) infinite;
+    }
+
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .log-ok { color: #65ff82; }
+    .log-info { color: #a1ffb4; }
+    .log-warn { color: var(--yellow); }
+    .log-fail { color: #ff6969; }
+    .log-data { color: #6eb9ff; }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: linear-gradient(transparent, #00ff5510, transparent);
+      pointer-events: none;
+      animation: scan-move 5s linear infinite;
+    }
+
+    @keyframes scan-move {
+      from { top: -80px; }
+      to { top: 100%; }
+    }
+
+    .terminal-footer {
+      border-top: 1px solid #23432b;
+      border-bottom: 0;
+      color: #65c77b;
+    }
+
+    .terminal-status { animation: status-blink 2.4s steps(1, end) infinite; }
+
+    @keyframes status-blink {
+      0%, 79% { opacity: 1; }
+      80%, 100% { opacity: .4; }
+    }
+
+    .back-button {
+      padding: 10px 15px;
+      border: 1px solid var(--green);
+      background: #09150b;
+      color: var(--green);
+      font: 9px/1.8 var(--pixel);
+      cursor: pointer;
+    }
+
+    .back-button:hover { background: var(--green); color: #000; }
+
+    /* ---------------- Адаптивность ---------------- */
+    @media (max-width: 980px) {
+      .wiki-layout { grid-template-columns: 1fr; }
       .wiki-sidebar {
-        padding: 20px 0 0;
+        padding: 22px 0 0;
         border-top: 1px solid var(--line);
         border-left: 0;
       }
+      .object-card { display: grid; grid-template-columns: minmax(0, 200px) 1fr; }
+      .object-card-title { grid-column: 1 / -1; }
+      .object-photo { height: 220px; }
+    }
 
-      .object-photo { height: 340px; }
+    @media (max-width: 860px) {
+      .intro-card { grid-template-columns: 1fr; }
+      .intro-side { padding-left: 0; border-left: 0; border-top: 1px solid var(--line-soft); padding-top: 18px; }
+    }
+
+    @media (max-width: 620px) {
+      .wiki-header { align-items: flex-start; flex-direction: column; }
+      .ability-grid { grid-template-columns: 1fr; }
+      .demo-scene { height: 180px; }
+      .terminal { font-size: 12px; }
+      .terminal-title { display: none; }
+      .terminal-footer { align-items: flex-start; flex-direction: column; }
+      .object-card { grid-template-columns: 1fr; }
+      .object-photo { height: 260px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
     }
   </style>
 </head>
 
 <body>
+  <div class="grid-overlay" aria-hidden="true"></div>
   <canvas id="noise-canvas" aria-hidden="true"></canvas>
 
-  <button id="start-btn" type="button">ВКЛЮЧИТЬ СИСТЕМУ</button>
+  <section id="intro-screen">
+    <div class="intro-card">
+      <div class="intro-main">
+        <p class="eyebrow">АРХИВНЫЙ ТЕРМИНАЛ · ДОСТУП ОГРАНИЧЕН</p>
+        <h1 class="intro-title">ОБЪЕКТ №001<br>«КОЛЮЧКА»</h1>
+        <p class="intro-description">
+          Обнаружен повреждённый профиль. Запустите систему, чтобы попытаться
+          восстановить данные объекта.
+        </p>
 
-  <section id="loading-stage" aria-live="polite"></section>
+        <button class="start-button" id="start-btn" type="button">
+          <span class="button-icon" aria-hidden="true">◈</span>
+          <span id="start-label">НАЧАТЬ ПОДКЛЮЧЕНИЕ</span>
+        </button>
 
-  <main id="main-menu">
-    <header class="wiki-header">
-      <div class="wiki-title">ОБЪЕКТ №001</div>
-      <nav class="wiki-tabs" aria-label="Разделы">
-        <span class="active">ПРОФИЛЬ</span>
-        <span>ЛОГИ</span>
-      </nav>
-    </header>
+        <p class="connection-status" id="connection-status" aria-live="polite">
+          Система ожидает команду.
+        </p>
+        <div class="connection-meter" aria-hidden="true"><span></span></div>
+      </div>
 
-    <div class="wiki-layout">
-      <article class="wiki-content">
-        <h2>АНАЛИЗ ЛИЧНОСТИ</h2>
-        <p>Объект демонстрирует признаки глубокой дестабилизации психики. Воспоминания о событиях до «Инцидента» отсутствуют полностью.</p>
-        <p>Поведенческие паттерны указывают на агрессивную защитную реакцию при контакте с внешними стимулами.</p>
-
-        <h2>Физиологические показатели</h2>
-        <p>Пульс: 120 уд/мин (постоянно). Уровень кортизола: критический. Мышечный тонус повышен.</p>
-
-        <h2>Воспоминания</h2>
-        <p>??? проснулась, очнувшись. Она осмотрелась по сторонам. Перед ней ничего не было — только руины. ??? встала, чтобы осмотреться. Она пыталась понять, где находится, но ничего не понимала. Девушка направилась к какому-то зданию, но ей стало плохо. Её вырвало. Протерев рот, она начала ходить между зданиями, осматривая развалины.</p>
-
-        <p>Она увидела лист и стала его изучать. Из прочитанного она поняла, что здесь был какой-то комплекс.</p>
-
-        <div class="memory-error">
-          <strong>ОШИБКА ВОССТАНОВЛЕНИЯ ПАМЯТИ</strong>
-          Дальнейший фрагмент повреждён. Неизвестно, что произошло после обнаружения листа.
-        </div>
-
-        <p>Она пошла к дереву с яблоками. Попыталась достать одно, но не дотянулась. Тогда она решила проверить способности, которые помнила. Девушка вытянула руку и попыталась сорвать яблоко телекинезом. Когда это получилось, она стала есть его.</p>
-
-        <p>Поев, она продолжила проверять способности: сняла остальные яблоки и попыталась разорвать их. Это удавалось с трудом. Она тяжело вздохнула и пошла дальше.</p>
-
-        <p>Вдруг перед ней появилось что-то…</p>
-
-        <div class="memory-error">
-          <strong>ОШИБКА ВОССТАНОВЛЕНИЯ ПАМЯТИ</strong>
-          Образ не распознан. Содержание фрагмента неизвестно.
-        </div>
-
-        <p>На следующий день она проснулась под деревом. Девушка не помнила, как там оказалась. Она легла у дерева и закрыла глаза.</p>
-      </article>
-
-      <aside class="wiki-sidebar">
-        <div class="object-card">
-          <div class="object-card-title">ОБЪЕКТ №001</div>
-          <img
-            class="object-photo"
-            src="https://i.pinimg.com/736x/7b/ba/95/7bba95ea690f58e3845803c0e47544b9.jpg"
-            alt="Архивное изображение объекта №001"
-          >
-          <div class="object-card-caption">АРХИВНОЕ ИЗОБРАЖЕНИЕ</div>
-        </div>
-
-        <div class="sidebar-title">Характеристики</div>
-        <div class="info-row"><span class="info-label">Возраст:</span><span class="info-value">16</span></div>
-        <div class="info-row"><span class="info-label">Рост:</span><span class="info-value">155 см</span></div>
-        <div class="info-row"><span class="info-label">Вес:</span><span class="info-value">36 кг</span></div>
-        <div class="info-row"><span class="info-label">Увлечения:</span><span class="info-value">Карты</span></div>
-        <div class="info-row"><span class="info-label">Статус:</span><span class="info-value">ИСПОРЧЕН</span></div>
-        <div class="info-row"><span class="info-label">Риск:</span><span class="info-value">КРИТИЧЕСКИЙ</span></div>
+      <aside class="intro-side">
+        <div class="side-title">ДИАГНОСТИКА</div>
+        <div class="side-line"><span>Объект</span><b>№001</b></div>
+        <div class="side-line"><span>Протокол</span><b>ВОССТАНОВЛЕНИЕ</b></div>
+        <div class="side-line"><span>Статус</span><b class="warn">НЕСТАБИЛЬНЫЙ</b></div>
+        <div class="side-line"><span>Целостность</span><b class="warn">37%</b></div>
+        <div class="side-line"><span>Доступ</span><b>ОГРАНИЧЕН</b></div>
       </aside>
     </div>
+  </section>
+
+  <section id="loading-stage" aria-live="polite">
+    <div class="loading-heading">ЗАПУСК ПОВРЕЖДЁННОЙ СИСТЕМЫ...</div>
+  </section>
+
+  <main id="main-menu">
+    <div class="wiki-shell">
+      <header class="wiki-header">
+        <div class="wiki-title">ОБЪЕКТ №001</div>
+        <nav class="wiki-tabs" aria-label="Разделы">
+          <button class="tab-button active" id="profile-tab" type="button">ПРОФИЛЬ</button>
+          <button class="tab-button" id="logs-tab" type="button">ЛОГИ</button>
+        </nav>
+      </header>
+
+      <div class="wiki-layout">
+        <article class="wiki-content">
+          <h2>АНАЛИЗ ЛИЧНОСТИ</h2>
+          <p id="analysis-text">
+            Объект демонстрирует признаки глубокой дестабилизации психики.
+            Воспоминания о событиях до «Инцидента» отсутствуют полностью.
+          </p>
+
+          <h2>Воспоминания</h2>
+          <p>??? проснулась, очнувшись. Она осмотрелась по сторонам. Перед ней ничего не было — только руины. ??? встала, чтобы осмотреться. Она пыталась понять, где находится, но ничего не понимала. Девушка направилась к какому-то зданию, но ей стало плохо. Её вырвало. Протерев рот, она начала ходить между зданиями, осматривая развалины.</p>
+          <p>Она увидела лист и стала его изучать. Из прочитанного она поняла, что здесь был какой-то комплекс.</p>
+
+          <div class="memory-error">
+            <strong>ОШИБКА ВОССТАНОВЛЕНИЯ ПАМЯТИ</strong>
+            Дальнейший фрагмент повреждён. Неизвестно, что произошло после обнаружения листа.
+          </div>
+
+          <p>Она пошла к дереву с яблоками. Попыталась достать одно, но не дотянулась. Тогда она решила проверить способности, которые помнила. Девушка вытянула руку и попыталась сорвать яблоко телекинезом. Когда это получилось, она стала есть его.</p>
+          <p>Поев, она продолжила проверять способности: сняла остальные яблоки и попыталась разорвать их. Это удавалось с трудом. Она тяжело вздохнула и пошла дальше.</p>
+          <p>Вдруг перед ней появилось что-то…</p>
+
+          <div class="memory-error">
+            <strong>ОШИБКА ВОССТАНОВЛЕНИЯ ПАМЯТИ</strong>
+            Образ не распознан. Содержание фрагмента неизвестно.
+          </div>
+
+          <p>На следующий день она проснулась под деревом. Девушка не помнила, как там оказалась. Она легла у дерева и закрыла глаза.</p>
+
+          <h2>НОВЫЕ ДАННЫЕ</h2>
+          <p>??? придумала себе имя — «Колючка». Она пыталась вспомнить, что произошло, но ничего не помнила. Тогда Колючка просто легла и стала думать, где она находится.</p>
+
+          <h2>СПОСОБНОСТИ</h2>
+
+          <div class="ability-grid">
+            <section class="ability-card">
+              <div class="ability-head">
+                <span class="ability-index">01</span>
+                <h3>Телекинез</h3>
+                <span class="ability-tag">МАГИЯ</span>
+              </div>
+              <div class="demo-scene tele-scene">
+                <div class="tele-hand" aria-hidden="true">☛</div>
+                <div class="tele-rays" aria-hidden="true"></div>
+                <svg class="tele-triangle" viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon points="100,105 495,72 495,140" fill="#70f5ff18" stroke="#70f5ff" stroke-width="2"/>
+                </svg>
+                <div class="tele-object" aria-hidden="true"></div>
+                <span class="scene-label">ДЕМОНСТРАЦИЯ</span>
+              </div>
+              <div class="ability-body">
+                <p>Колючка выставляет три пальца в сторону предмета. Появляется магический треугольник, который двигает объект в нужном направлении.</p>
+                <button class="demo-button" type="button" data-demo="tele">Показать способность</button>
+              </div>
+            </section>
+
+            <section class="ability-card">
+              <div class="ability-head">
+                <span class="ability-index">02</span>
+                <h3>Реакция</h3>
+                <span class="ability-tag">ПАССИВНО</span>
+              </div>
+              <div class="demo-scene reaction-scene">
+                <div class="reaction-eyes" aria-hidden="true">◉ ◉</div>
+                <div class="reaction-square" aria-label="Молниеносно движущийся квадрат"></div>
+                <span class="scene-label">ДЕМОНСТРАЦИЯ</span>
+              </div>
+              <div class="ability-body">
+                <p>Необычные глаза помогают Колючке замечать движение и реагировать примерно в три раза быстрее обычного человека.</p>
+                <button class="demo-button" type="button" data-demo="reaction">Показать способность</button>
+              </div>
+            </section>
+
+            <section class="ability-card">
+              <div class="ability-head">
+                <span class="ability-index">03</span>
+                <h3>Разлом</h3>
+                <span class="ability-tag">МАГИЯ</span>
+              </div>
+              <div class="demo-scene split-scene">
+                <div class="split-box" aria-label="Ящик, раскалывающийся пополам">
+                  <div class="box-half box-left"></div>
+                  <div class="box-half box-right"></div>
+                  <div class="box-crack"></div>
+                </div>
+                <span class="scene-label">ДЕМОНСТРАЦИЯ</span>
+              </div>
+              <div class="ability-body">
+                <p>Колючка может магической силой разорвать предмет пополам. Это требует огромного количества сил, а успех не гарантирован. Если способность направлена на человека, у него <strong>+20 к броску на освобождение</strong>.</p>
+                <button class="demo-button" type="button" data-demo="split">Показать способность</button>
+              </div>
+            </section>
+          </div>
+        </article>
+
+        <aside class="wiki-sidebar">
+          <div class="object-card">
+            <div class="object-card-title">КОЛЮЧКА</div>
+            <img
+              class="object-photo"
+              src="https://i.pinimg.com/736x/7b/ba/95/7bba95ea690f58e3845803c0e47544b9.jpg"
+              alt="Архивное изображение Колючки"
+            >
+            <div class="object-card-caption">АРХИВНОЕ ИЗОБРАЖЕНИЕ</div>
+          </div>
+
+          <div class="sidebar-title">ХАРАКТЕРИСТИКИ</div>
+          <div class="info-row"><span class="info-label">Возраст:</span><span class="info-value">16</span></div>
+          <div class="info-row"><span class="info-label">Рост:</span><span class="info-value">155 см</span></div>
+          <div class="info-row"><span class="info-label">Вес:</span><span class="info-value">36 кг</span></div>
+          <div class="info-row"><span class="info-label">Увлечения:</span><span class="info-value">Карты</span></div>
+          <div class="info-row"><span class="info-label">Статус:</span><span class="info-value">ИСПОРЧЕН</span></div>
+          <div class="info-row"><span class="info-label">Риск:</span><span class="info-value">КРИТИЧЕСКИЙ</span></div>
+        </aside>
+      </div>
+    </div>
   </main>
+
+  <section id="logs-screen" aria-label="Системный терминал">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="terminal-title">root@obj-001:~ — /var/log/system</span>
+      </div>
+
+      <div class="terminal-body">
+        <div class="scan-line" aria-hidden="true"></div>
+        <div class="log-lines" id="log-lines"></div>
+      </div>
+
+      <div class="terminal-footer">
+        <span class="terminal-status" id="log-status">● КРИТИЧЕСКИЙ СБОЙ — СИСТЕМА НЕ РАБОТАЕТ</span>
+        <button class="back-button" id="back-button" type="button">НАЗАД</button>
+      </div>
+    </div>
+  </section>
 
   <audio
     id="glitch-audio"
     preload="auto"
-    src="https://www.myinstants.com/media/sounds/glitch-2-1.mp3"
-  ></audio>
+    src="https://www.myinstants.com/media/sounds/glitch-2-1.mp3">
+  </audio>
 
   <script>
     const canvas = document.getElementById("noise-canvas");
     const ctx = canvas.getContext("2d");
-    const startBtn = document.getElementById("start-btn");
+    const intro = document.getElementById("intro-screen");
+    const startButton = document.getElementById("start-btn");
+    const startLabel = document.getElementById("start-label");
+    const connectionStatus = document.getElementById("connection-status");
     const loadingStage = document.getElementById("loading-stage");
     const mainMenu = document.getElementById("main-menu");
     const glitchAudio = document.getElementById("glitch-audio");
+    const logsScreen = document.getElementById("logs-screen");
+    const logLines = document.getElementById("log-lines");
+    const logStatus = document.getElementById("log-status");
+    const logsTab = document.getElementById("logs-tab");
+    const profileTab = document.getElementById("profile-tab");
+    const backButton = document.getElementById("back-button");
+    const analysisText = document.getElementById("analysis-text");
 
-    let noiseAnimationId = null;
-    let noiseHideTimer = null;
-    let noiseScheduleTimer = null;
-    let isStarting = false;
+    let noiseFrame = null;
+    let noiseTimer = null;
+    let glitchTimer = null;
+    let logTimer = null;
+    let starting = false;
 
-    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+    /* ---------- Шум ---------- */
     function drawNoise() {
       const width = 320;
       const height = 180;
@@ -412,168 +1175,265 @@
       }
 
       const image = ctx.createImageData(width, height);
-      const pixels = image.data;
-
-      for (let i = 0; i < pixels.length; i += 4) {
-        const value = Math.random() > 0.5 ? 255 : 0;
-        pixels[i] = value;
-        pixels[i + 1] = value;
-        pixels[i + 2] = value;
-        pixels[i + 3] = 255;
+      for (let i = 0; i < image.data.length; i += 4) {
+        const value = Math.random() > .5 ? 255 : 0;
+        image.data[i] = value;
+        image.data[i + 1] = value;
+        image.data[i + 2] = value;
+        image.data[i + 3] = 255;
       }
 
       ctx.putImageData(image, 0, 0);
-      noiseAnimationId = requestAnimationFrame(drawNoise);
+      noiseFrame = requestAnimationFrame(drawNoise);
     }
 
-    function startNoise() {
-      clearTimeout(noiseHideTimer);
+    function showNoise(duration = 180) {
+      clearTimeout(noiseTimer);
+      if (noiseFrame === null) drawNoise();
+      canvas.style.opacity = ".5";
 
-      if (noiseAnimationId === null) {
-        drawNoise();
-      }
-
-      canvas.style.opacity = "0.7";
+      noiseTimer = setTimeout(() => {
+        if (noiseFrame !== null) cancelAnimationFrame(noiseFrame);
+        noiseFrame = null;
+        canvas.style.opacity = "0";
+      }, duration);
     }
 
     function stopNoise() {
-      clearTimeout(noiseHideTimer);
-
-      if (noiseAnimationId !== null) {
-        cancelAnimationFrame(noiseAnimationId);
-        noiseAnimationId = null;
-      }
-
+      clearTimeout(noiseTimer);
+      if (noiseFrame !== null) cancelAnimationFrame(noiseFrame);
+      noiseFrame = null;
       canvas.style.opacity = "0";
-    }
-
-    function triggerGlitch(duration = 180) {
-      startNoise();
-      noiseHideTimer = setTimeout(stopNoise, duration);
     }
 
     function scheduleGlitches() {
       if (loadingStage.style.display !== "flex") return;
 
-      noiseScheduleTimer = setTimeout(() => {
-        triggerGlitch(120 + Math.random() * 220);
+      glitchTimer = setTimeout(() => {
+        showNoise(100 + Math.random() * 180);
         scheduleGlitches();
-      }, 1300 + Math.random() * 2200);
+      }, 1400 + Math.random() * 1900);
     }
 
-    function runModule(name, targetPercent, successMsg, errorMsg) {
+    /* ---------- Звук запуска ---------- */
+    function playStartupSound() {
       return new Promise(resolve => {
-        const module = document.createElement("div");
-        module.className = "module-block";
-        module.innerHTML = `
-          <div class="module-header"></div>
-          <div class="progress-container">
-            <div class="progress-fill"></div>
+        let finished = false;
+        let fallbackTimer;
+
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          glitchAudio.removeEventListener("ended", finish);
+          glitchAudio.removeEventListener("error", finish);
+          resolve();
+        };
+
+        glitchAudio.addEventListener("ended", finish, { once: true });
+        glitchAudio.addEventListener("error", finish, { once: true });
+        fallbackTimer = setTimeout(finish, 9000);
+
+        try {
+          glitchAudio.volume = 0.23;
+          glitchAudio.currentTime = 0;
+          const request = glitchAudio.play();
+          if (request && typeof request.catch === "function") request.catch(finish);
+        } catch {
+          finish();
+        }
+      });
+    }
+
+    /* ---------- Модули загрузки ---------- */
+    function runModule(name, target, successLabel, errorLabel) {
+      return new Promise(resolve => {
+        const block = document.createElement("div");
+        block.className = "module-block";
+        block.innerHTML = `
+          <div class="module-header">
+            <span class="module-name"></span>
+            <span class="module-percent">0%</span>
           </div>
+          <div class="progress-container"><div class="progress-fill"></div></div>
           <div class="status-text">Загрузка...</div>
         `;
 
-        module.querySelector(".module-header").textContent = name;
-        loadingStage.appendChild(module);
-        requestAnimationFrame(() => module.classList.add("visible"));
+        block.querySelector(".module-name").textContent = name;
+        loadingStage.appendChild(block);
+        requestAnimationFrame(() => block.classList.add("visible"));
 
-        const fill = module.querySelector(".progress-fill");
-        const status = module.querySelector(".status-text");
+        const fill = block.querySelector(".progress-fill");
+        const status = block.querySelector(".status-text");
+        const percent = block.querySelector(".module-percent");
         let progress = 0;
 
         const interval = setInterval(() => {
-          progress = Math.min(
-            targetPercent,
-            progress + Math.floor(Math.random() * 5) + 1
-          );
+          progress = Math.min(target, progress + Math.floor(Math.random() * 5) + 1);
+          fill.style.width = progress + "%";
+          percent.textContent = progress + "%";
 
-          fill.style.width = `${progress}%`;
-
-          if (progress >= targetPercent) {
+          if (progress >= target) {
             clearInterval(interval);
 
-            const successful = targetPercent === 100;
-            status.textContent = successful ? successMsg : errorMsg;
-            status.className = `status-text ${successful ? "status-ok" : "status-err"}`;
+            const ok = target === 100;
+            status.textContent = ok ? successLabel : errorLabel;
+            status.className = "status-text " + (ok ? "status-ok" : "status-err");
+            if (!ok) block.classList.add("failed");
+
             resolve();
           }
         }, 55);
       });
     }
 
-    function playStartupSound() {
-      return new Promise(async (resolve, reject) => {
-        const onEnded = () => {
-          cleanup();
-          resolve();
-        };
-
-        const onError = () => {
-          cleanup();
-          reject(new Error("Не удалось загрузить аудио."));
-        };
-
-        const cleanup = () => {
-          glitchAudio.removeEventListener("ended", onEnded);
-          glitchAudio.removeEventListener("error", onError);
-        };
-
-        glitchAudio.addEventListener("ended", onEnded, { once: true });
-        glitchAudio.addEventListener("error", onError, { once: true });
-
-        try {
-          glitchAudio.volume = 0.35;
-          glitchAudio.currentTime = 0;
-          await glitchAudio.play();
-        } catch (error) {
-          cleanup();
-          reject(error);
-        }
-      });
-    }
-
     async function startSequence() {
-      if (isStarting) return;
+      if (starting) return;
+      starting = true;
 
-      isStarting = true;
-      startBtn.disabled = true;
-      startBtn.textContent = "СОЕДИНЕНИЕ...";
-      startNoise();
+      startButton.disabled = true;
+      startLabel.textContent = "СОЕДИНЕНИЕ...";
+      connectionStatus.textContent = "Устанавливается связь с повреждённым терминалом…";
+      connectionStatus.className = "connection-status connecting";
+      intro.classList.add("connecting");
 
-      try {
-        // Загрузка начнётся только после завершения звука.
-        await playStartupSound();
-      } catch (error) {
-        stopNoise();
-        startBtn.disabled = false;
-        startBtn.textContent = "ПОВТОРИТЬ ЗАПУСК";
-        isStarting = false;
-        console.error("Ошибка воспроизведения звука:", error);
-        return;
-      }
+      showNoise(9000);
+      await playStartupSound();
 
       stopNoise();
-      startBtn.style.display = "none";
-      loadingStage.innerHTML = "";
+      connectionStatus.textContent = "Связь нестабильна. Запуск восстановления…";
+      connectionStatus.className = "connection-status ready";
+
+      intro.classList.add("leaving");
+      await wait(450);
+      intro.style.display = "none";
+
+      loadingStage.innerHTML = '<div class="loading-heading">ЗАПУСК ПОВРЕЖДЁННОЙ СИСТЕМЫ...</div>';
       loadingStage.style.display = "flex";
+      loadingStage.classList.add("shaking");
       scheduleGlitches();
 
-      await runModule("Модуль: Способности X1-X3", 100, "ЗАГРУЖЕНО", "ОШИБКА");
-      await wait(450);
+      await runModule("МОДУЛЬ: СПОСОБНОСТИ X1–X3", 100, "ЗАГРУЖЕНО", "ОШИБКА");
+      await wait(350);
+      await runModule("МОДУЛЬ: ВОСПОМИНАНИЯ", 60, "ЗАГРУЖЕНО", "ОШИБКА");
+      await wait(350);
+      await runModule("МОДУЛЬ: ХАРАКТЕР", 99, "ЗАГРУЖЕНО", "ОШИБКА");
+      await wait(700);
 
-      await runModule("Модуль: Воспоминания", 60, "ЗАГРУЖЕНО", "ОШИБКА");
-      await wait(450);
-
-      await runModule("Модуль: Характер", 99, "ЗАГРУЖЕНО", "ОШИБКА");
-      await wait(900);
-
-      clearTimeout(noiseScheduleTimer);
+      clearTimeout(glitchTimer);
       stopNoise();
+      loadingStage.classList.remove("shaking");
       loadingStage.style.display = "none";
       mainMenu.style.display = "block";
+
+      setTimeout(() => {
+        if (!analysisText.isConnected) return;
+        analysisText.outerHTML =
+          '<div class="analysis-error"><strong>ОШИБКА СИСТЕМЫ:</strong> Данные анализа повреждены и больше не могут быть восстановлены.</div>';
+      }, 15000);
     }
 
-    startBtn.addEventListener("click", startSequence);
+    /* ---------- Логи ---------- */
+    const hexChars = "0123456789ABCDEF";
+    const hex = length =>
+      Array.from({ length }, () => hexChars[Math.floor(Math.random() * 16)]).join("");
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    const logPool = [
+      () => ({ tone: "ok", text: `[ OK ] mount /dev/mem_001 → ${rand(120, 980)} MB` }),
+      () => ({ tone: "data", text: `[DATA] ${hex(4)} ${hex(4)} ${hex(4)} ${hex(4)} ${hex(4)}` }),
+      () => ({ tone: "warn", text: `[WARN] сектор ${hex(6)}: контрольная сумма не совпадает` }),
+      () => ({ tone: "fail", text: `[FAIL] восстановление вектора 0x${hex(6)} — таймаут` }),
+      () => ({ tone: "ok", text: `[ OK ] рукопожатие принято // узел ${rand(1, 254)}` }),
+      () => ({ tone: "info", text: `[INFO] попытка ${rand(1, 9)}/9 собрать личность объекта` }),
+      () => ({ tone: "data", text: `01001011 01001111 01001100 01011001 01010101 01000011 01001000` }),
+      () => ({ tone: "warn", text: `[SCAN] профиль_001.dat :: сегмент ${rand(1, 24)} нечитаем` }),
+      () => ({ tone: "info", text: `root@obj-001:~$ grep -r "Колючка" /var/log → ${rand(0, 40)} совпадений` }),
+      () => ({ tone: "fail", text: `[CRIT] Подверглась к нарушении системы, система не работает.` }),
+      () => ({ tone: "ok", text: `[ OK ] канал связи восстановлен на ${rand(3, 97)}%` }),
+      () => ({ tone: "info", text: `[NET ] пакет ${hex(8)} → узел ${hex(4)} отправлен` })
+    ];
+
+    function createLogLine() {
+      const entry = logPool[Math.floor(Math.random() * logPool.length)]();
+      const line = document.createElement("div");
+      line.className = "log-" + entry.tone;
+      logLines.appendChild(line);
+
+      while (logLines.children.length > 30) logLines.removeChild(logLines.firstChild);
+
+      return { line, text: entry.text };
+    }
+
+    function typeLogs() {
+      const { line, text } = createLogLine();
+      let index = 0;
+
+      const typeNext = () => {
+        index += 1 + Math.floor(Math.random() * 2);
+        line.textContent = text.slice(0, index);
+
+        if (index < text.length) {
+          logTimer = setTimeout(typeNext, 10);
+        } else {
+          logStatus.textContent = Math.random() > .5
+            ? "● КРИТИЧЕСКИЙ СБОЙ — СИСТЕМА НЕ РАБОТАЕТ"
+            : `● ВОССТАНОВЛЕНИЕ ${rand(3, 97)}% — ОШИБКА ДОСТУПА`;
+
+          logTimer = setTimeout(typeLogs, 80 + Math.random() * 220);
+        }
+      };
+
+      typeNext();
+    }
+
+    function openLogs() {
+      mainMenu.style.display = "none";
+      logsScreen.style.display = "block";
+      logsTab.classList.add("active");
+      profileTab.classList.remove("active");
+      logLines.innerHTML = "";
+      clearTimeout(logTimer);
+
+      for (let i = 0; i < 14; i++) {
+        const { line, text } = createLogLine();
+        line.textContent = text;
+      }
+
+      typeLogs();
+    }
+
+    function closeLogs() {
+      clearTimeout(logTimer);
+      logsScreen.style.display = "none";
+      mainMenu.style.display = "block";
+      logsTab.classList.remove("active");
+      profileTab.classList.add("active");
+    }
+
+    startButton.addEventListener("click", startSequence);
+    logsTab.addEventListener("click", openLogs);
+    profileTab.addEventListener("click", closeLogs);
+    backButton.addEventListener("click", closeLogs);
+
+    /* ---------- Демонстрации ---------- */
+    const demoDuration = { tele: 3000, reaction: 6000, split: 2500 };
+
+    document.querySelectorAll("[data-demo]").forEach(button => {
+      button.addEventListener("click", () => {
+        const type = button.dataset.demo;
+        const scene = document.querySelector("." + type + "-scene");
+
+        scene.classList.remove("playing");
+        void scene.offsetWidth;
+        scene.classList.add("playing");
+
+        clearTimeout(button.resetTimer);
+        button.resetTimer = setTimeout(() => {
+          scene.classList.remove("playing");
+        }, demoDuration[type] || 3000);
+      });
+    });
   </script>
 </body>
 </html>
